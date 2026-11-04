@@ -9,6 +9,7 @@ public final class Main {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Nova Striker");
             GameCanvas canvas = new GameCanvas();
+            frame.setIconImages(java.util.List.of(Sprites.appIcon(16), Sprites.appIcon(32), Sprites.appIcon(64), Sprites.appIcon(128)));
             frame.add(canvas);
             frame.pack();
             frame.setResizable(false);

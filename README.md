@@ -25,6 +25,37 @@ Requires **JDK 17 or newer**.
   ```
 - **IntelliJ IDEA:** open the project and run `novastriker.Main`.
 
+## Building self-contained releases
+
+Players don't need Java: the packaging scripts bundle a trimmed Java runtime (about 25 MB zipped)
+using `jpackage`, which ships with JDK 17+. `jpackage` can only build for the OS it runs on, so
+build each platform on that platform, or let GitHub Actions build all of them.
+
+| Platform | Command | Output in `dist/` |
+|---|---|---|
+| Windows | `powershell -ExecutionPolicy Bypass -File packaging\build.ps1` | `NovaStriker-<ver>-windows-x64.zip` (unzip, run `NovaStriker.exe`) |
+| macOS | `packaging/build.sh` | `NovaStriker-<ver>-macos-<arch>.zip` containing `NovaStriker.app` |
+| Linux | `packaging/build.sh` | `NovaStriker-<ver>-linux-x64.tar.gz` (run `NovaStriker/bin/NovaStriker`) |
+
+Every build also writes `NovaStriker-<ver>.jar`, which runs anywhere Java 17+ is installed
+(`java -jar NovaStriker-<ver>.jar`).
+
+**Options:** `-Version 1.2.0` / `--version 1.2.0` sets the version. `-Installer` / `--installer` also
+builds a native installer: a Windows `-setup.exe` (needs the [WiX Toolset](https://wixtoolset.org)),
+a macOS `.dmg`, or a Linux `.deb` (needs `fakeroot`) and `.rpm` (needs `rpmbuild`).
+
+**GitHub Actions:** `.github/workflows/package.yml` builds Windows x64, macOS arm64, macOS x64
+and Linux x64 with installers. Run it from the *Actions* tab, or push a tag such as `v1.2.0` to
+publish a GitHub Release with every file attached.
+
+**macOS note:** the app isn't code-signed, so Gatekeeper blocks it the first time. Right-click the
+app and choose *Open*, or run `xattr -dr com.apple.quarantine NovaStriker.app`. Removing that
+warning entirely requires an Apple Developer ID for signing and notarisation.
+
+**Icons** live in `packaging/icons/` (PNG for Linux, ICO for Windows, ICNS for macOS). They are
+generated from the in-game ship sprite. To regenerate them, compile the game and run
+`java -cp <classes> novastriker.IconExport packaging/icons`.
+
 ## Controls
 
 | Key | Action |

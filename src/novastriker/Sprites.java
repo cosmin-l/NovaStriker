@@ -529,4 +529,31 @@ final class Sprites {
     static final BufferedImage[] COIN = coinFrames();
 
     static Color color(int rgb) { return new Color(rgb); }
+
+    /** Application icon: the player ship on a starry badge, drawn at 32x32 and scaled up. */
+    static BufferedImage appIcon(int size) {
+        int n = 32;
+        BufferedImage s = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++) {
+                double ax = Math.abs(x - 15.5), ay = Math.abs(y - 15.5);
+                double d = Math.max(ax, ay) + 0.25 * Math.min(ax, ay);
+                if (d > 17) continue;
+                int c = d > 15.6 ? 0x3CBCFC : d > 14.6 ? 0x0078F8 : (bayer(x, y) < (y / 40.0) ? 0x101848 : 0x080C28);
+                s.setRGB(x, y, 0xFF000000 | c);
+            }
+        Graphics2D g = s.createGraphics();
+        for (int i = 0; i < 14; i++) {
+            g.setColor(new Color(i % 3 == 0 ? 0xFCFCFC : 0x7C7C7C));
+            g.fillRect((i * 7 + 3) % 28 + 2, (i * 11 + 5) % 28 + 2, 1, 1);
+        }
+        g.drawImage(FLAME[1], 14, 22, null);
+        g.drawImage(PLAYER, 8, 7, null);
+        g.dispose();
+        BufferedImage o = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D og = o.createGraphics();
+        og.drawImage(s, 0, 0, size, size, null);
+        og.dispose();
+        return o;
+    }
 }
