@@ -14,6 +14,12 @@ abstract class Level {
     final String name;
     final int number;
     final double scrollSpeed;
+    /** How many times longer a level is than its authored script: the script is played this many times back to back. */
+    static final int LENGTH_MULT = 2;
+
+    /** Length of one pass of the authored script, in frames. */
+    final int segmentTime;
+    /** Frame at which the boss appears (after all passes). */
     final int bossTime;
     final int song;
     /** Enemy colour scheme (see Sprites.SCHEMES). */
@@ -22,13 +28,17 @@ abstract class Level {
     boolean ground = true;
     private final List<Event> events = new ArrayList<>();
     private int idx;
+    /** Which repetition of the script is currently being built (0-based). */
+    protected int pass;
+    private int offset;
 
     Level(Game g, int number, String name, double scrollSpeed, int bossTime, int song) {
         this.g = g;
         this.number = number;
         this.name = name;
         this.scrollSpeed = scrollSpeed;
-        this.bossTime = bossTime;
+        this.segmentTime = bossTime;
+        this.bossTime = bossTime * LENGTH_MULT;
         this.song = song;
     }
 
@@ -42,7 +52,12 @@ abstract class Level {
     protected abstract void script();
 
     final void buildScript() {
-        script();
+        for (pass = 0; pass < LENGTH_MULT; pass++) {
+            offset = pass * segmentTime;
+            script();
+        }
+        pass = 0;
+        offset = 0;
         events.sort(Comparator.comparingInt(Event::t));
     }
 
@@ -51,7 +66,7 @@ abstract class Level {
     }
 
     // ---- script helpers -----------------------------------------------------------------
-    protected void at(int t, Runnable r) { events.add(new Event(t, r)); }
+    protected void at(int t, Runnable r) { events.add(new Event(t + offset, r)); }
 
     /** Spawns {@code count} enemies, one every {@code interval} frames, created by {@code maker}. */
     protected void wave(int t, int count, int interval, IntFunction<Enemy> maker) {
@@ -68,7 +83,9 @@ abstract class Level {
     protected void gunship(int t, double x, double stopY) { at(t, () -> g.spawn(e(Enemy.Type.GUNSHIP, x, -14).stop(stopY, 260))); }
 
     protected void carrier(int t, double x, PowerUp.Kind drop) {
-        at(t, () -> g.spawn(e(Enemy.Type.CARRIER, x, -12).sine(30, 0.02, 0).drops(drop)));
+        // power-up carriers only appear in the first pass, so repeating the script doesn't add power-ups
+        if (pass > 0) return;
+        at(t,() -> g.spawn(e(Enemy.Type.CARRIER, x, -12).sine(30, 0.02, 0).drops(drop)));
     }
 
     /** V formation flying straight down. */

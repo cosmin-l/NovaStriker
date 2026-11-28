@@ -38,9 +38,9 @@ final class ThemedLevel extends Level {
 
     @Override
     protected void script() {
-        Random r = new Random(number * 1337L + 7);
+        Random r = new Random(number * 1337L + 7 + pass * 7919L);
         double d = g.diff();
-        int end = bossTime - 240;
+        int end = segmentTime - 240;
         double[] at = {0.08, 0.26, 0.44, 0.62, 0.80, 0.93};
         PowerUp.Kind[][] opts = {{POWER}, {SHIELD, SIDEKICK, LASER, VULCAN}, {POWER}, {SHIELD, ARMOR, SIDEKICK}, {BOMB, POWER, ARMOR}, {SHIELD, BOMB}};
         for (int i = 0; i < at.length; i++) {

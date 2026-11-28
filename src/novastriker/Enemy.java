@@ -34,8 +34,10 @@ final class Enemy {
         this.baseX = x;
         double d = g.diff();
         int sch = g.level == null ? 0 : g.level.scheme;
-        bs = 1 + 0.5 * d + (g.levelIndex > 0 ? 0.1 : 0);
-        fr = 1 - 0.35 * d;
+        // second half of a level (after the first pass of its script) is harder
+        boolean late = g.level != null && g.frame >= g.level.segmentTime;
+        bs = (1.1 + 0.5 * d + (g.levelIndex > 0 ? 0.1 : 0)) * (late ? 1.12 : 1);
+        fr = (0.9 - 0.35 * d) * (late ? 0.85 : 1);
         switch (type) {
             case SCOUT -> {
                 hp = 3; img = Sprites.SCOUTS[sch]; vy = 1.6; score = 100; hw = 5; hh = 4;
@@ -73,7 +75,8 @@ final class Enemy {
                 move = Move.STOP; stopTime = 220; vy = 1.0; dropChance = 0.3;
             }
         }
-        if (type != Type.CARRIER) hp = (int) Math.ceil(hp * (1 + d));
+        if (type != Type.CARRIER) hp = (int) Math.ceil(hp * (1.25 + d) * (late ? 1.3 : 1));
+        dropChance *= 0.5;
         maxHp = hp;
     }
 
